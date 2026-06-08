@@ -1,0 +1,13 @@
+{
+  "name": "cofi",
+  "version": "1.0.0",
+  "description": "Writes clipboard content to file",
+  "main": "index.js",
+  "type": "module",
+  "bin": {
+    "cofi": "./index.js"
+  },
+  "dependencies": {
+    "clipboardy": "^4.0.0"
+  }
+}
