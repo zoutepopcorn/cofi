@@ -1,6 +1,6 @@
 # cofi
 
-![](cofi.png)
+![](https://raw.githubusercontent.com/zoutepopcorn/cofi/main/cofi.png)
 
 A simple command-line interface (CLI) tool that reads the content of your clipboard and writes it directly to a specified file.
 
