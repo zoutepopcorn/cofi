@@ -11,3 +11,22 @@ You can install this package globally using npm:
 ```bash
 npm install -g cofi
 ```
+
+## Usage
+Simply run the cofi command followed by the desired filename or path.
+
+```bash
+cofi filename.txt
+```
+
+Or specify a nested path (directories will be created automatically):
+
+```bash
+cofi path/to/filename.txt
+```
+
+## Help
+To view the usage instructions, run:
+```bash
+cofi -h
+```
