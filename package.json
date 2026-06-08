@@ -1,5 +1,5 @@
 {
-  "name": "cofi",
+  "name": "@popcorn/cofi",
   "version": "1.0.0",
   "description": "Writes clipboard content to file",
   "main": "index.js",
