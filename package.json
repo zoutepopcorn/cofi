@@ -1,12 +1,34 @@
 {
   "name": "@popcorn/cofi",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Writes clipboard content to file",
   "main": "index.js",
   "type": "module",
   "bin": {
     "cofi": "./index.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zoutepopcorn/cofi.git"
+  },
+  "keywords": [
+    "cli",
+    "clipboard",
+    "file",
+    "write",
+    "utility",
+    "terminal",
+    "copy",
+    "paste",
+    "tool",
+    "productivity"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/zoutepopcorn/cofi/issues"
+  },
+  "homepage": "https://github.com/zoutepopcorn/cofi#readme",
   "dependencies": {
     "clipboardy": "^4.0.0"
   }
