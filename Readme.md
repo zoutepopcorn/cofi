@@ -1,6 +1,6 @@
 # cofi
 
-![](cofi.jpg)
+![](cofi.png)
 
 A simple command-line interface (CLI) tool that reads the content of your clipboard and writes it directly to a specified file.
 
