@@ -1,6 +1,6 @@
 {
   "name": "@popcorn/cofi",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Writes clipboard content to file",
   "main": "index.js",
   "type": "module",
@@ -30,6 +30,7 @@
   },
   "homepage": "https://github.com/zoutepopcorn/cofi#readme",
   "dependencies": {
-    "clipboardy": "^4.0.0"
+    "clipboardy": "^4.0.0",
+    "strip-comments": "^2.0.1"
   }
 }

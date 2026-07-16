@@ -2,14 +2,25 @@
 import fs from 'fs/promises';
 import path from 'path';
 import clipboardy from 'clipboardy';
+import stripComments from 'strip-comments';
 
-const removeComments = (code) => {
-    return code.replace(/(^#!.*)|(["'`])(?:(?!\2)[^\\]|\\.)*\2|\/\*[\s\S]*?\*\/|\/\/.*$|#.*$/gm, (match, shebang, quote) => {
+const cleanBash = (code) => {
+    return code.replace(/(^#!.*)|(["'`])(?:(?!\2)[^\\]|\\.)*\2|#.*$/gm, (match, shebang, quote) => {
         if (shebang || quote) {
             return match;
         }
         return '';
     });
+};
+
+const cleanCode = (code, extension) => {
+    if (['.js', '.ts', '.vue', '.json', '.css', '.html'].includes(extension)) {
+        return stripComments(code);
+    }
+    if (['.sh', '.py', '.yaml', '.yml', '.env'].includes(extension)) {
+        return cleanBash(code);
+    }
+    return code;
 };
 
 const run = async () => {
@@ -32,10 +43,11 @@ const run = async () => {
 
     const filePath = path.resolve(process.cwd(), args[0]);
     const dirPath = path.dirname(filePath);
+    const extension = path.extname(filePath).toLowerCase();
 
     try {
         const clipboardContent = await clipboardy.read();
-        const cleanContent = removeComments(clipboardContent);
+        const cleanContent = cleanCode(clipboardContent, extension);
 
         await fs.mkdir(dirPath, { recursive: true });
         await fs.writeFile(filePath, cleanContent, 'utf-8');
