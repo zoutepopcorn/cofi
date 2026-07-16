@@ -1,6 +1,6 @@
 {
   "name": "@popcorn/cofi",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Writes clipboard content to file",
   "main": "index.js",
   "type": "module",
