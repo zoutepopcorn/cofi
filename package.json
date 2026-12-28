@@ -30,6 +30,7 @@
   },
   "homepage": "https://github.com/zoutepopcorn/cofi#readme",
   "dependencies": {
+    "@inquirer/select": "^4.0.0",
     "clipboardy": "^4.0.0",
     "strip-comments": "^2.0.1"
   }

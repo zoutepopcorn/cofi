@@ -3,6 +3,19 @@ import fs from 'fs/promises';
 import path from 'path';
 import clipboardy from 'clipboardy';
 import stripComments from 'strip-comments';
+import select from '@inquirer/select';
+
+const IGNORED_DIRS = new Set([
+    'node_modules',
+    '.git',
+    '.idea',
+    '.vscode',
+    'dist',
+    'build',
+    '.next',
+    '.nuxt',
+    'coverage'
+]);
 
 const cleanBash = (code) => {
     return code.replace(/(^#!.*)|(["'`])(?:(?!\2)[^\\]|\\.)*\2|#.*$/gm, (match, shebang, quote) => {
@@ -23,6 +36,91 @@ const cleanCode = (code, extension) => {
     return code;
 };
 
+const fileExists = async (targetPath) => {
+    try {
+        const stat = await fs.stat(targetPath);
+        return stat.isFile();
+    } catch {
+        return false;
+    }
+};
+
+const findFiles = async (rootDir, currentDir, normalizedTarget) => {
+    let entries;
+    try {
+        entries = await fs.readdir(currentDir, { withFileTypes: true });
+    } catch {
+        return [];
+    }
+
+    const matches = [];
+
+    for (const entry of entries) {
+        if (entry.isDirectory()) {
+            if (IGNORED_DIRS.has(entry.name)) {
+                continue;
+            }
+            const nestedMatches = await findFiles(
+                rootDir,
+                path.join(currentDir, entry.name),
+                normalizedTarget
+            );
+            matches.push(...nestedMatches);
+        } else if (entry.isFile()) {
+            const fullPath = path.join(currentDir, entry.name);
+            const relativePath = path.relative(rootDir, fullPath);
+            if (
+                relativePath === normalizedTarget ||
+                relativePath.endsWith(`${path.sep}${normalizedTarget}`)
+            ) {
+                matches.push(fullPath);
+            }
+        }
+    }
+
+    return matches;
+};
+
+const resolveTargetPath = async (inputArg) => {
+    const cwd = process.cwd();
+    const directPath = path.resolve(cwd, inputArg);
+
+    if (path.isAbsolute(inputArg) || await fileExists(directPath)) {
+        return directPath;
+    }
+
+    const normalizedTarget = path.normalize(inputArg).replace(/^(\.\/|\.\\)/, '');
+    if (normalizedTarget.startsWith('..')) {
+        return directPath;
+    }
+
+    const matches = await findFiles(cwd, cwd, normalizedTarget);
+
+    if (matches.length === 0) {
+        return directPath;
+    }
+
+    if (matches.length === 1) {
+        return matches[0];
+    }
+
+    matches.sort();
+
+    return select({
+        message: `Multiple files found for "${inputArg}". Select one:`,
+        choices: [
+            ...matches.map((match) => ({
+                name: path.relative(cwd, match),
+                value: match
+            })),
+            {
+                name: `Create new file: ${inputArg}`,
+                value: directPath
+            }
+        ]
+    });
+};
+
 const run = async () => {
     const args = process.argv.slice(2);
 
@@ -41,11 +139,11 @@ const run = async () => {
         process.exit(1);
     }
 
-    const filePath = path.resolve(process.cwd(), args[0]);
-    const dirPath = path.dirname(filePath);
-    const extension = path.extname(filePath).toLowerCase();
-
     try {
+        const filePath = await resolveTargetPath(args[0]);
+        const dirPath = path.dirname(filePath);
+        const extension = path.extname(filePath).toLowerCase();
+
         const clipboardContent = await clipboardy.read();
         const cleanContent = cleanCode(clipboardContent, extension);
 
@@ -53,6 +151,9 @@ const run = async () => {
         await fs.writeFile(filePath, cleanContent, 'utf-8');
         console.log(`OK, your file is here ${filePath}`);
     } catch (error) {
+        if (error.name === 'ExitPromptError') {
+            process.exit(0);
+        }
         console.error('ERROR:', error.message);
         process.exit(1);
     }
