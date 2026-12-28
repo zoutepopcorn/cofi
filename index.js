@@ -36,6 +36,12 @@ const cleanCode = (code, extension) => {
     return code;
 };
 
+const getVersion = async () => {
+    const pkgUrl = new URL('./package.json', import.meta.url);
+    const pkgContent = await fs.readFile(pkgUrl, 'utf-8');
+    return JSON.parse(pkgContent).version;
+};
+
 const fileExists = async (targetPath) => {
     try {
         const stat = await fs.stat(targetPath);
@@ -131,12 +137,21 @@ const run = async () => {
         process.exit(1);
     }
 
+    if (args[0] === '-v' || args[0] === '--version') {
+        const version = await getVersion();
+        console.log(version);
+        process.exit(0);
+    }
+
     if (args[0] === '-h' || args[0] === '--help') {
         console.log('Usage:');
         console.log('cofi filname.txt');
         console.log('OR');
         console.log('cofi path/to/filname.txt');
-        process.exit(1);
+        console.log('Options:');
+        console.log('-v, --version  Show version');
+        console.log('-h, --help     Show help');
+        process.exit(0);
     }
 
     try {
