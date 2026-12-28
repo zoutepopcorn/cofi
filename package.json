@@ -5,7 +5,7 @@
   "main": "index.js",
   "type": "module",
   "bin": {
-    "cofi": "./index.js"
+    "cofi": "index.js"
   },
   "repository": {
     "type": "git",
